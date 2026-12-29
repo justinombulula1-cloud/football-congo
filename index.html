@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Congo</title>
+<style>
+body {
+  margin: 0;
+  background: #111;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+h1 { color: #00ff88; }
+canvas {
+  width: 95%;
+  max-width: 600px;
+  background: green;
+  border: 3px solid white;
+  touch-action: none;
+}
+button, select {
+  padding: 15px;
+  margin: 5px;
+  font-size: 18px;
+  border-radius: 10px;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+}
+</style>
+</head>
+<body>
+
+<h1>⚽ FOOTBALL CONGO 🇨🇩</h1>
+
+<select id="club">
+<option>TP Mazembe</option>
+<option>AS Vita Club</option>
+<option>DC Motema Pembe</option>
+<option>FC Lupopo</option>
+<option>AS Maniema Union</option>
+<option>OC Bukavu Dawa</option>
+</select>
+
+<p id="score">0 - 0</p>
+
+<canvas id="game" width="600" height="800"></canvas>
+
+<div class="controls">
+<button id="left">⬅️</button>
+<button id="up">⬆️</button>
+<button id="down">⬇️</button>
+<button id="right">➡️</button>
+<button id="kick">⚽ TIR</button>
+</div>
+
+<button onclick="start()">JOUER</button>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+
+let player = {x:300,y:650};
+let ball = {x:300,y:600};
+let enemy = {x:300,y:180};
+let score1 = 0, score2 = 0;
+let dx = 0, dy = 0;
+let running = false;
+
+function start() {
+  player.x = 300;
+  player.y = 650;
+  ball.x = 300;
+  ball.y = 600;
+  running = true;
+  draw();
+}
+
+function field() {
+  ctx.fillStyle = "#168b35";
+  ctx.fillRect(0,0,600,800);
+
+  ctx.strokeStyle = "white";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(20,20,560,760);
+  ctx.beginPath();
+  ctx.moveTo(20,400);
+  ctx.lineTo(580,400);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(300,400,80,0,Math.PI*2);
+  ctx.stroke();
+
+  ctx.strokeRect(180,20,240,100);
+  ctx.strokeRect(180,680,240,100);
+  ctx.fillStyle = "white";
+  ctx.fillRect(240,0,120,20);
+  ctx.fillRect(240,780,120,20);
+}
+
+function draw() {
+  field();
+
+  ctx.fillStyle = "red";
+  ctx.beginPath();
+  ctx.arc(enemy.x,enemy.y,22,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = "blue";
+  ctx.beginPath();
+  ctx.arc(player.x,player.y,25,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(ball.x,ball.y,13,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = "black";
+  ctx.fillText("⚽",ball.x-10,ball.y+5);
+
+  document.getElementById("score").innerText =
+    score1 + " - " + score2;
+
+  if(running) requestAnimationFrame(draw);
+}
+
+function move() {
+  player.x += dx*5;
+  player.y += dy*5;
+
+  player.x = Math.max(35,Math.min(565,player.x));
+  player.y = Math.max(35,Math.min(765,player.y));
+
+  if(Math.hypot(player.x-ball.x,player.y-ball.y)<45) {
+    ball.x = player.x;
+    ball.y = player.y-30;
+  }
+}
+
+setInterval(move,30);
+
+document.getElementById("kick").onclick = function() {
+  ball.y -= 100;
+
+  if(ball.y < 30 && ball.x > 240 && ball.x < 360) {
+    score1++;
+    ball.x = 300;
+    ball.y = 600;
+    player.x = 300;
+    player.y = 650;
+  }
+};
+
+function control(id,x,y) {
+  let b = document.getElementById(id);
+  b.onpointerdown = () => {dx=x;dy=y;};
+  b.onpointerup = () => {dx=0;dy=0;};
+  b.onpointerleave = () => {dx=0;dy=0;};
+}
+
+control("left",-1,0);
+control("right",1,0);
+control("up",0,-1);
+control("down",0,1);
+
+start();
+</script>
+</body>
+</html>
